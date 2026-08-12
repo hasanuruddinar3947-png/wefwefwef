@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PLYNK Pro Trader</title>
+<style>
+  :root{
+    --bg:#0a0d0b;
+    --panel:#10140f;
+    --panel-2:#141812;
+    --border:#1e241c;
+    --green:#3ddc84;
+    --green-dim:#1f7a4a;
+    --red:#ff5c5c;
+    --text:#e9ede8;
+    --text-dim:#8a938a;
+    --text-dimmer:#5c655c;
+    --gold:#e6b93d;
+    --font:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+    --mono:'JetBrains Mono','SF Mono',Consolas,monospace;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:var(--font);
+    min-height:100vh;
+    display:flex;
+    overflow-x:hidden;
+  }
+  /* SIDEBAR */
+  .sidebar{
+    width:96px;
+    background:var(--panel);
+    border-right:1px solid var(--border);
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    padding:24px 0;
+    flex-shrink:0;
+    height:100vh;
+    position:sticky;
+    top:0;
+  }
+  .logo-mark{
+    width:36px;height:36px;
+    border-radius:8px;
+    background:linear-gradient(145deg,var(--green),var(--green-dim));
+    display:flex;align-items:center;justify-content:center;
+    font-weight:800;font-size:14px;color:#05130a;
+    margin-bottom:36px;
+    letter-spacing:-0.5px;
+  }
+  .nav{display:flex;flex-direction:column;gap:4px;flex:1;width:100%;align-items:center;}
+  .nav-item{
+    display:flex;flex-direction:column;align-items:center;gap:6px;
+    padding:11px 8px;border-radius:10px;width:76px;
+    color:var(--text-dimmer);font-size:10.5px;letter-spacing:.2px;
+    cursor:pointer;transition:all .15s ease;
+  }
+  .nav-item svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.7;}
+  .nav-item:hover{color:var(--text-dim);background:rgba(255,255,255,.03);}
+  .nav-item.active{color:var(--green);background:rgba(61,220,132,.08);}
+  .nav-bottom{margin-top:auto;}
+
+  /* MAIN */
+  .main{flex:1;min-width:0;display:flex;flex-direction:column;}
+
+  /* TOPBAR */
+  .topbar{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:18px 32px;border-bottom:1px solid var(--border);
+    flex-wrap:wrap;gap:16px;
+  }
+  .brand{display:flex;align-items:baseline;gap:10px;}
+  .brand-name{font-weight:800;font-size:20px;letter-spacing:-0.5px;}
+  .brand-tag{font-size:10.5px;color:var(--green);letter-spacing:2.5px;font-weight:600;}
+  .stats-row{display:flex;gap:34px;flex-wrap:wrap;}
+  .stat{display:flex;flex-direction:column;gap:4px;}
+  .stat-label{font-size:10.5px;color:var(--text-dimmer);letter-spacing:.3px;}
+  .stat-value{font-size:14px;font-weight:600;font-family:var(--mono);}
+  .stat-value.green{color:var(--green);}
+
+  /* CONTENT GRID */
+  .content{
+    display:grid;
+    grid-template-columns:1.55fr 1fr;
+    gap:1px;
+    background:var(--border);
+    flex:1;
+  }
+  .col{display:flex;flex-direction:column;gap:1px;background:var(--border);}
+  .panel{background:var(--bg);padding:24px 28px;}
+  .panel-tight{background:var(--bg);padding:18px 24px;}
+
+  /* PNL HERO */
+  .pnl-label{font-size:12px;color:var(--text-dimmer);letter-spacing:1.5px;font-weight:600;margin-bottom:10px;}
+  .pnl-value{font-size:52px;font-weight:800;color:var(--green);font-family:var(--mono);letter-spacing:-1.5px;line-height:1;}
+  .pnl-sub{display:flex;align-items:center;gap:10px;margin-top:14px;}
+  .pnl-pct{color:var(--green);font-size:18px;font-weight:700;}
+  .pnl-pct-label{font-size:12px;color:var(--text-dimmer);background:rgba(255,255,255,.04);padding:3px 9px;border-radius:20px;}
+  .chart-wrap{margin-top:22px;height:180px;}
+  .quick-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--border);margin-top:24px;border-top:1px solid var(--border);}
+  .qs{background:var(--bg);padding:16px 20px;}
+  .qs-label{font-size:10.5px;color:var(--text-dimmer);letter-spacing:.3px;margin-bottom:6px;}
+  .qs-value{font-size:20px;font-weight:700;font-family:var(--mono);}
+  .qs-value.green{color:var(--green);}
+
+  /* SECTION HEADER */
+  .section-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;}
+  .section-title{font-size:12px;font-weight:700;letter-spacing:1.2px;color:var(--text-dim);}
+  .tabs{display:flex;gap:18px;font-size:11px;color:var(--text-dimmer);font-weight:600;letter-spacing:.3px;}
+  .tabs span{cursor:pointer;padding-bottom:4px;}
+  .tabs span.active{color:var(--text);border-bottom:2px solid var(--green);}
+
+  table{width:100%;border-collapse:collapse;}
+  th{text-align:left;font-size:10px;color:var(--text-dimmer);font-weight:600;letter-spacing:.5px;padding-bottom:10px;border-bottom:1px solid var(--border);}
+  td{padding:12px 4px;font-size:12.5px;border-bottom:1px solid rgba(255,255,255,.03);font-family:var(--mono);}
+  tr:last-child td{border-bottom:none;}
+  .pair-cell{font-family:var(--font);}
+  .pair-name{font-weight:600;font-size:13px;}
+  .pair-sub{font-size:10.5px;color:var(--text-dimmer);margin-top:2px;font-family:var(--font);}
+  .side-long{color:var(--green);font-weight:700;font-size:11px;}
+  .side-short{color:var(--red);font-weight:700;font-size:11px;}
+  .pnl-pos{color:var(--green);}
+  .pnl-neg{color:var(--red);}
+  .tpsl-btn{font-size:10px;color:var(--text-dimmer);border:1px solid var(--border);padding:4px 9px;border-radius:6px;cursor:pointer;background:none;font-family:var(--font);}
+  .coin-row{display:flex;align-items:center;gap:10px;}
+  .coin-icon{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;flex-shrink:0;}
+  .star{color:var(--gold);font-size:13px;}
+
+  .pnl-badge{
+    display:inline-block;
+    background:rgba(61,220,132,.09);
+    color:var(--green);
+    padding:2px 8px;border-radius:5px;font-size:11px;font-weight:700;
+  }
+
+  /* modal */
+  .overlay{
+    position:fixed;inset:0;background:rgba(4,6,4,.7);backdrop-filter:blur(6px);
+    display:flex;align-items:center;justify-content:center;z-index:50;padding:20px;
+  }
+  .modal{
+    width:400px;max-width:100%;background:var(--panel-2);border:1px solid var(--border);
+    border-radius:16px;padding:36px 32px;text-align:center;
+    box-shadow:0 20px 60px rgba(0,0,0,.5);
+  }
+  .modal-logo{font-weight:800;font-size:26px;letter-spacing:-0.5px;}
+  .modal-logo span{color:var(--green);}
+  .modal-tag{font-size:10.5px;color:var(--green);letter-spacing:3px;font-weight:600;margin-top:2px;margin-bottom:22px;}
+  .modal h1{font-size:22px;font-weight:700;margin-bottom:8px;}
+  .modal p{font-size:13px;color:var(--text-dim);margin-bottom:26px;}
+  .google-btn{
+    width:100%;padding:13px;border-radius:10px;background:#fff;color:#1a1a1a;
+    display:flex;align-items:center;justify-content:center;gap:10px;
+    font-weight:600;font-size:14px;cursor:pointer;border:none;
+    transition:transform .12s ease;
+  }
+  .google-btn:hover{transform:translateY(-1px);}
+  .secure-line{display:flex;align-items:center;justify-content:center;gap:6px;color:var(--text-dimmer);font-size:11.5px;margin-top:18px;}
+  .tos{font-size:11px;color:var(--text-dimmer);margin-top:20px;line-height:1.6;}
+  .tos a{color:var(--green);text-decoration:none;}
+
+  .footer{
+    text-align:center;padding:16px;color:var(--text-dimmer);font-size:11px;letter-spacing:1px;
+    border-top:1px solid var(--border);
+  }
+  .footer b{color:var(--text-dim);}
+
+  .trend-tags{display:flex;flex-wrap:wrap;gap:8px;}
+  .trend-tag{
+    font-size:11.5px;color:var(--text-dim);background:rgba(255,255,255,.04);
+    border:1px solid var(--border);padding:6px 12px;border-radius:20px;
+  }
+  .trend-tag b{color:var(--green);font-weight:600;}
+
+  /* NEWS FEED */
+  .news-list{display:flex;flex-direction:column;}
+  .news-item{
+    display:flex;gap:14px;padding:16px 4px;border-bottom:1px solid rgba(255,255,255,.04);
+    cursor:pointer;
+  }
+  .news-item:last-child{border-bottom:none;}
+  .news-tag{
+    flex-shrink:0;width:44px;height:44px;border-radius:10px;
+    display:flex;align-items:center;justify-content:center;font-size:18px;
+    background:rgba(61,220,132,.08);
+  }
+  .news-body{flex:1;min-width:0;}
+  .news-headline{font-size:13.5px;font-weight:600;color:var(--text);line-height:1.4;margin-bottom:6px;}
+  .news-meta{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--text-dimmer);}
+  .news-source{color:var(--green);font-weight:600;}
+  .news-dot{width:3px;height:3px;border-radius:50%;background:var(--text-dimmer);}
+
+  /* BACKGROUND DIM FOR AUTH SCREEN */
+  .main.dimmed{
+    filter:blur(2px) brightness(.55) saturate(.7);
+    pointer-events:none;
+    user-select:none;
+  }
+  .sidebar.dimmed{
+    filter:blur(2px) brightness(.55) saturate(.7);
+    pointer-events:none;
+  }
+
+  ::selection{background:rgba(61,220,132,.25);}
+  ::-webkit-scrollbar{width:8px;height:8px;}
+  ::-webkit-scrollbar-thumb{background:#1e241c;border-radius:10px;}
+
+  @media(max-width:1000px){
+    .content{grid-template-columns:1fr;}
+    .sidebar{width:72px;}
+    .nav-item{width:56px;font-size:9px;}
+  }
+</style>
+</head>
+<body>
+
+<div class="sidebar dimmed">
+  <div class="logo-mark">P</div>
+  <div class="nav">
+    <div class="nav-item active">
+      <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+      Обзор
+    </div>
+    <div class="nav-item">
+      <svg viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg>
+      Рынки
+    </div>
+    <div class="nav-item">
+      <svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><circle cx="9" cy="9" r="1.5"/><path d="M4 15l4-4 3 3 5-6 4 5"/></svg>
+      Позиции
+    </div>
+    <div class="nav-item">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+      Ордера
+    </div>
+    <div class="nav-item">
+      <svg viewBox="0 0 24 24"><path d="M12 8v4l3 2"/><circle cx="12" cy="12" r="9"/></svg>
+      История
+    </div>
+    <div class="nav-item">
+      <svg viewBox="0 0 24 24"><path d="M4 19V10M10 19V4M16 19v-7M22 19v-3"/></svg>
+      Аналитика
+    </div>
+    <div class="nav-item">
+      <svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 01-3.4 0"/></svg>
+      Оповещения
+    </div>
+  </div>
+  <div class="nav-bottom">
+    <div class="nav-item">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.34 1.87l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.7 1.7 0 00-1.87-.34 1.7 1.7 0 00-1 1.55V21a2 2 0 11-4 0v-.09A1.7 1.7 0 008.5 19.4a1.7 1.7 0 00-1.87.34l-.06.06a2 2 0 11-2.83-2.83l.06-.06A1.7 1.7 0 004.6 15a1.7 1.7 0 00-1.55-1H3a2 2 0 110-4h.09A1.7 1.7 0 004.6 9a1.7 1.7 0 00-.34-1.87l-.06-.06a2 2 0 112.83-2.83l.06.06A1.7 1.7 0 008.5 4.6a1.7 1.7 0 001-1.55V3a2 2 0 114 0v.09a1.7 1.7 0 001 1.55 1.7 1.7 0 001.87-.34l.06-.06a2 2 0 112.83 2.83l-.06.06A1.7 1.7 0 0019 8.5a1.7 1.7 0 001.55 1H21a2 2 0 110 4h-.09a1.7 1.7 0 00-1.55 1z"/></svg>
+      Настройки
+    </div>
+    <div class="nav-item">
+      <svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg>
+      Выйти
+    </div>
+  </div>
+</div>
+
+<div class="main dimmed">
+  <div class="topbar">
+    <div class="brand">
+      <div class="brand-name">PLYNK</div>
+      <div class="brand-tag">PRO TRADER</div>
+    </div>
+    <div class="stats-row">
+      <div class="stat"><div class="stat-label">РЫНОК</div><div class="stat-value green">Открыт</div></div>
+      <div class="stat"><div class="stat-label">АКТИВНЫХ ПАР</div><div class="stat-value">128</div></div>
+    </div>
+  </div>
+
+  <div class="content">
+    <div class="col">
+      <div class="panel">
+        <div class="section-head">
+          <div class="section-title">НОВОСТИ РЫНКА</div>
+          <div class="tabs"><span class="active">ВСЕ</span><span>КРИПТО</span><span>МАКРО</span></div>
+        </div>
+        <div class="news-list" id="newsList"></div>
+      </div>
+
+      <div class="panel">
+        <div class="section-head">
+          <div class="section-title">ОТКРЫТЫЕ ПОЗИЦИИ (<span id="posCount">0</span>)</div>
+        </div>
+        <table>
+          <thead>
+            <tr><th>ПАРА</th><th>СТОРОНА</th><th>РАЗМЕР</th><th>ВХОД</th><th>ТЕКУЩАЯ</th><th>ЛИКВ.</th><th>PNL</th><th></th></tr>
+          </thead>
+          <tbody id="positionsBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="col">
+      <div class="panel-tight">
+        <div class="section-head">
+          <div class="section-title">РЫНКИ</div>
+          <div class="tabs"><span>ИЗБРАННОЕ</span><span class="active">USDT-M</span><span>COIN-M</span></div>
+        </div>
+        <table>
+          <thead><tr><th>ПАРА</th><th>ЦЕНА</th><th>24Ч</th><th></th></tr></thead>
+          <tbody id="marketsBody"></tbody>
+        </table>
+      </div>
+
+      <div class="panel-tight">
+        <div class="section-head">
+          <div class="section-title">В ТРЕНДЕ</div>
+        </div>
+        <div class="trend-tags" id="trendTags"></div>
+      </div>
+
+      <div class="panel-tight">
+        <div class="section-head">
+          <div class="section-title">ПОСЛЕДНИЕ СДЕЛКИ</div>
+        </div>
+        <table>
+          <thead><tr><th>ПАРА</th><th>СТОРОНА</th><th>РАЗМЕР</th><th>PNL</th></tr></thead>
+          <tbody id="tradesBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer">DISCIPLINE TODAY, <b>FREEDOM TOMORROW.</b></div>
+</div>
+
+<div class="overlay" id="overlay">
+  <div class="modal">
+    <div class="modal-logo">PLYNK</div>
+    <div class="modal-tag">PRO TRADER</div>
+    <h1>С возвращением</h1>
+    <p>Войдите, чтобы продолжить работу с дашбордом</p>
+    <button class="google-btn" id="google-btn" type="button">
+      <svg width="18" height="18" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.3 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.9 1.2 8 3.1l5.7-5.7C34.6 6.1 29.6 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.7-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.5 16 18.9 13 24 13c3.1 0 5.9 1.2 8 3.1l5.7-5.7C34.6 6.1 29.6 4 24 4c-7.6 0-14.1 4.3-17.7 10.7z"/><path fill="#4CAF50" d="M24 44c5.5 0 10.4-1.9 14.3-5.1l-6.6-5.4C29.6 35.4 27 36 24 36c-5.3 0-9.7-3.3-11.3-8l-6.6 5.1C9.9 39.6 16.4 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.3-2.3 4.3-4.2 5.8l6.6 5.4C41.6 35.9 44 30.5 44 24c0-1.3-.1-2.7-.4-3.5z"/></svg>
+      <span>Продолжить с Google</span>
+    </button>
+    <div class="secure-line">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="11" width="16" height="9" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/></svg>
+      Безопасный вход. Пароль не требуется.
+    </div>
+    <div class="tos">Продолжая, вы соглашаетесь с нашими <a href="#">Условиями использования</a></div>
+  </div>
+</div>
+
+<script>
+/* ================= DATA MODEL ================= */
+// This mock dataset stands in for a real exchange/portfolio feed.
+// Replace with your own API results to make this dashboard live.
+
+const state = {
+  news: [
+    {icon:"₿", headline:"Bitcoin консолидируется у ключевого уровня поддержки на фоне ожиданий ФРС", source:"CoinDesk", time:"12 мин назад"},
+    {icon:"Ξ", headline:"Ethereum: разработчики подтвердили дату следующего сетевого апгрейда", source:"The Block", time:"41 мин назад"},
+    {icon:"📈", headline:"Приток институционального капитала в крипто-фонды продолжает расти третью неделю подряд", source:"Bloomberg", time:"1 ч назад"},
+    {icon:"⚖️", headline:"Регулятор представил новые разъяснения по классификации цифровых активов", source:"Reuters", time:"2 ч назад"},
+    {icon:"◎", headline:"Активность в сети Solana достигла максимума за последние три месяца", source:"Decrypt", time:"3 ч назад"},
+    {icon:"🏦", headline:"Крупная биржа объявила о листинге новых perpetual-контрактов", source:"CoinTelegraph", time:"4 ч назад"}
+  ],
+  positions: [
+    {pair:"BTC/USDT", sub:"Perpetual", side:"LONG", size:"2.500 BTC", entry:64210.00, mark:67543.10, liq:52340.00, pnl:23891.90, pnlPct:7.60, color:"#f7931a", icon:"₿"},
+    {pair:"ETH/USDT", sub:"Perpetual", side:"LONG", size:"15.000 ETH", entry:3412.75, mark:3672.21, liq:2770.15, pnl:3891.90, pnlPct:7.60, color:"#627eea", icon:"Ξ"},
+    {pair:"SOL/USDT", sub:"Perpetual", side:"LONG", size:"200.00 SOL", entry:142.35, mark:165.42, liq:112.25, pnl:4615.40, pnlPct:16.10, color:"#00ffa3", icon:"◎"},
+    {pair:"BNB/USDT", sub:"Perpetual", side:"LONG", size:"50.00 BNB", entry:557.45, mark:592.13, liq:420.30, pnl:1733.90, pnlPct:6.22, color:"#f0b90b", icon:"◆"},
+    {pair:"XRP/USDT", sub:"Perpetual", side:"LONG", size:"20,000 XRP", entry:0.5041, mark:0.5298, liq:0.3812, pnl:513.40, pnlPct:4.91, color:"#25a768", icon:"✕"}
+  ],
+  markets: [
+    {pair:"BTC/USDT", sub:"Perpetual", price:"67,543.1", chg:2.35, color:"#f7931a", icon:"₿"},
+    {pair:"ETH/USDT", sub:"Perpetual", price:"3,672.21", chg:4.21, color:"#627eea", icon:"Ξ"},
+    {pair:"SOL/USDT", sub:"Perpetual", price:"165.42", chg:6.72, color:"#00ffa3", icon:"◎"},
+    {pair:"BNB/USDT", sub:"Perpetual", price:"592.13", chg:1.85, color:"#f0b90b", icon:"◆"},
+    {pair:"XRP/USDT", sub:"Perpetual", price:"0.5298", chg:3.11, color:"#25a768", icon:"✕"}
+  ],
+  trades: [
+    {pair:"ETH/USDT", side:"LONG", size:"5.000 ETH", pnl:1234.50},
+    {pair:"BTC/USDT", side:"LONG", size:"0.500 BTC", pnl:1876.20},
+    {pair:"SOL/USDT", side:"LONG", size:"50.00 SOL", pnl:567.30},
+    {pair:"BTC/USDT", side:"SHORT", size:"0.300 BTC", pnl:-342.10},
+    {pair:"ETH/USDT", side:"LONG", size:"2.000 ETH", pnl:789.60},
+    {pair:"XRP/USDT", side:"LONG", size:"5,000 XRP", pnl:123.40},
+    {pair:"BNB/USDT", side:"LONG", size:"10.00 BNB", pnl:256.70}
+  ]
+};
+
+const fmt = n => n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const fmtInt = n => n.toLocaleString('en-US');
+
+function render(){
+  document.getElementById('posCount').textContent = state.positions.length;
+
+  // news feed
+  const nl = document.getElementById('newsList');
+  nl.innerHTML = state.news.map(n=>`
+    <div class="news-item">
+      <div class="news-tag">${n.icon}</div>
+      <div class="news-body">
+        <div class="news-headline">${n.headline}</div>
+        <div class="news-meta"><span class="news-source">${n.source}</span><span class="news-dot"></span><span>${n.time}</span></div>
+      </div>
+    </div>
+  `).join('');
+
+  // trending tags
+  const tags = ["#BTC", "#Halving", "#DeFi", "#ETF", "#Airdrop", "#Layer2", "#Ставки ФРС"];
+  document.getElementById('trendTags').innerHTML = tags.map(t=>`<div class="trend-tag">${t}</div>`).join('');
+
+  // positions table
+  const pb = document.getElementById('positionsBody');
+  pb.innerHTML = state.positions.map(p=>`
+    <tr>
+      <td class="pair-cell"><div class="coin-row">
+        <div class="coin-icon" style="background:${p.color}22;color:${p.color}">${p.icon}</div>
+        <div><div class="pair-name">${p.pair}</div><div class="pair-sub">${p.sub}</div></div>
+      </div></td>
+      <td><span class="side-${p.side.toLowerCase()}">${p.side}</span></td>
+      <td>${p.size}</td>
+      <td>${p.entry.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:4})}</td>
+      <td>${p.mark.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:4})}</td>
+      <td style="color:var(--text-dimmer)">${p.liq.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:4})}</td>
+      <td class="${p.pnl>=0?'pnl-pos':'pnl-neg'}">${p.pnl>=0?'+':'-'}$${fmt(Math.abs(p.pnl))} <span style="font-size:10px">(${p.pnl>=0?'+':''}${p.pnlPct}%)</span></td>
+      <td><button class="tpsl-btn">TP/SL</button></td>
+    </tr>
+  `).join('');
+
+  // markets table
+  const mb = document.getElementById('marketsBody');
+  mb.innerHTML = state.markets.map(m=>`
+    <tr>
+      <td class="pair-cell"><div class="coin-row">
+        <div class="coin-icon" style="background:${m.color}22;color:${m.color};width:22px;height:22px;font-size:10px">${m.icon}</div>
+        <div><div class="pair-name" style="font-size:12.5px">${m.pair}</div><div class="pair-sub">${m.sub}</div></div>
+      </div></td>
+      <td>${m.price}</td>
+      <td class="${m.chg>=0?'pnl-pos':'pnl-neg'}">${m.chg>=0?'+':''}${m.chg}%</td>
+      <td><span class="star">★</span></td>
+    </tr>
+  `).join('');
+
+  // trades table
+  const tb = document.getElementById('tradesBody');
+  tb.innerHTML = state.trades.map(t=>`
+    <tr>
+      <td class="pair-cell pair-name" style="font-size:12px">${t.pair}</td>
+      <td><span class="side-${t.side.toLowerCase()}">${t.side}</span></td>
+      <td>${t.size}</td>
+      <td class="${t.pnl>=0?'pnl-pos':'pnl-neg'}">${t.pnl>=0?'+':'-'}$${fmt(Math.abs(t.pnl))}</td>
+    </tr>
+  `).join('');
+
+}
+
+function genSeries(n, vol){
+  let v = 100, arr=[v];
+  for(let i=1;i<n;i++){
+    v += (Math.random()-0.38)*vol*10;
+    v = Math.max(v, 20);
+    arr.push(v);
+  }
+  return arr;
+}
+
+function drawChart(id, data, filled){
+  const svg = document.getElementById(id);
+  const w = id==='mainChart' ? 700 : 400;
+  const h = id==='mainChart' ? 180 : 90;
+  const min = Math.min(...data), max = Math.max(...data);
+  const range = (max-min) || 1;
+  const pts = data.map((v,i)=>{
+    const x = (i/(data.length-1))*w;
+    const y = h - ((v-min)/range)*h*0.85 - h*0.05;
+    return [x,y];
+  });
+  const path = pts.map((p,i)=> (i===0?'M':'L')+p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ');
+  const areaPath = path + ` L${w},${h} L0,${h} Z`;
+
+  svg.innerHTML = `
+    <defs>
+      <linearGradient id="grad-${id}" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#3ddc84" stop-opacity="0.35"/>
+        <stop offset="100%" stop-color="#3ddc84" stop-opacity="0"/>
+      </linearGradient>
+    </defs>
+    <path d="${areaPath}" fill="url(#grad-${id})" stroke="none"/>
+    <path d="${path}" fill="none" stroke="#3ddc84" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  `;
+}
+
+render();
+
+function updateClock(){
+  const now = new Date();
+  const tzOffset = 3;
+  const utc = new Date(now.getTime() + tzOffset*3600000);
+  const hh = String(utc.getUTCHours()).padStart(2,'0');
+  const mm = String(utc.getUTCMinutes()).padStart(2,'0');
+  const ss = String(utc.getUTCSeconds()).padStart(2,'0');
+  let el = document.getElementById('clockEl');
+}
+</script>
+
+
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<script>
+(function () {
+  const CLIENT_ID = '423596732528-mo1t7lnacjum04jaata9hkc88ljdj295.apps.googleusercontent.com';
+  const customBtn = document.getElementById('google-btn');
+  const overlay = document.getElementById('overlay');
+
+  function onGoogleCredential(response) {
+    window.googleCredential = response.credential;
+    try {
+      const normalized = response.credential.split('.')[1]
+        .replace(/-/g, '+').replace(/_/g, '/');
+      const payload = JSON.parse(atob(normalized));
+      window.googleUser = payload;
+    } catch (e) {
+      console.warn('Google credential payload decode failed', e);
+    }
+
+    if (overlay) overlay.style.display = 'none';
+    window.dispatchEvent(new CustomEvent('google-oauth-success', {
+      detail: { credential: response.credential, user: window.googleUser || null }
+    }));
+  }
+
+  function renderGoogleButton() {
+    if (!customBtn || !window.google || !google.accounts || !google.accounts.id) return;
+
+    customBtn.innerHTML = '';
+    customBtn.style.padding = '0';
+    customBtn.style.background = 'transparent';
+    customBtn.style.overflow = 'hidden';
+
+    google.accounts.id.initialize({
+      client_id: CLIENT_ID,
+      callback: onGoogleCredential,
+      ux_mode: 'popup',
+      auto_select: false,
+      cancel_on_tap_outside: false
+    });
+
+    google.accounts.id.renderButton(customBtn, {
+      type: 'standard',
+      theme: 'outline',
+      size: 'large',
+      text: 'signin_with',
+      shape: 'rectangular',
+      logo_alignment: 'left',
+      width: 360,
+      locale: 'ru'
+    });
+  }
+
+  // GIS is async; wait until its global appears.
+  let attempts = 0;
+  const timer = setInterval(function () {
+    attempts++;
+    if (window.google && google.accounts && google.accounts.id) {
+      clearInterval(timer);
+      renderGoogleButton();
+    } else if (attempts > 100) {
+      clearInterval(timer);
+      console.error('Google Identity Services did not load.');
+    }
+  }, 100);
+})();
+</script>
+
+</body>
+</html>
